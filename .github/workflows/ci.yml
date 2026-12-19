@@ -19,14 +19,16 @@ jobs:
           node-version: 24
           cache: npm
 
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+
       - name: Setup local library dependency
         env:
           CONTRIBUTORS_PLEASE_LIBRARY_TOKEN: ${{ secrets.CONTRIBUTORS_PLEASE_LIBRARY_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/setup-engine-dep.mjs
+        run: just setup-engine-dep
 
       - run: npm ci
-      - run: npm run check:sync:local
-      - run: npm test
-      - run: npm run build
-      - run: git diff --exit-code -- dist
+      - run: just check-sync
+      - run: just test
+      - run: just build
+      - run: just check-dist-sync
