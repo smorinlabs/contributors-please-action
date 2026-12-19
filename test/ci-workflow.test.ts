@@ -25,15 +25,19 @@ describe("CI workflow", () => {
         step.uses === "actions/checkout@v6" &&
         step.with?.repository === "smorinlabs/contributors-please"
     );
+    const setupJust = steps.findIndex(
+      step => step.uses?.startsWith("extractions/setup-just@")
+    );
     const dependencySetup = steps.findIndex(
-      step => step.run === "node scripts/setup-engine-dep.mjs"
+      step => step.run === "just setup-engine-dep"
     );
     const npmCi = steps.findIndex(step => step.run === "npm ci");
-    const localSync = steps.findIndex(step => step.run === "npm run check:sync:local");
-    const build = steps.findIndex(step => step.run === "npm run build");
+    const localSync = steps.findIndex(step => step.run === "just check-sync");
+    const build = steps.findIndex(step => step.run === "just build");
 
     expect(dependencyCheckoutStep).toBeUndefined();
-    expect(dependencySetup).toBeGreaterThanOrEqual(0);
+    expect(setupJust).toBeGreaterThanOrEqual(0);
+    expect(dependencySetup).toBeGreaterThan(setupJust);
     expect(JSON.stringify(workflow)).not.toContain(
       "CONTRIBUTORS_PLEASE_LIBRARY_REF || 'main'"
     );
